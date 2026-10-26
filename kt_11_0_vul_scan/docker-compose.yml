@@ -1,0 +1,46 @@
+services:  
+  web_target:  
+    image: httpd:2.4.49  
+    container_name: vuln_apache  
+    networks:  
+      vuln_net:  
+        ipv4_address: 172.30.0.10  
+  
+  db_target:  
+    image: postgres:14.1  
+    container_name: vuln_postgres  
+    environment:  
+      POSTGRES_PASSWORD: SalajaneParool123!  
+    networks:  
+      vuln_net:  
+        ipv4_address: 172.30.0.11  
+  
+  php_target:  
+    image: php:8.1.0-apache  
+    container_name: vuln_php  
+    volumes:  
+      - ./php-app:/var/www/html  
+    networks:  
+      vuln_net:  
+        ipv4_address: 172.30.0.12  
+  
+  scanner:  
+    image: ubuntu:24.04  
+    container_name: recon_scanner  
+    cap_add:  
+      - NET_ADMIN  
+      - NET_RAW  
+    networks:  
+      vuln_net:  
+        ipv4_address: 172.30.0.20  
+    command: >  
+      bash -c "apt-get update &&   
+               apt-get install -y nmap curl netcat-openbsd &&   
+               sleep infinity"  
+  
+networks:  
+  vuln_net:  
+    driver: bridge  
+    ipam:  
+      config:  
+        - subnet: 172.30.0.0/24
