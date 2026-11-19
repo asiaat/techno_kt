@@ -1,0 +1,5 @@
+OÜ VeoTäht Logistika — Finantsosakonna koond (Rocky Linux 9)
+Finantsjuht: Marek Oja (marek.oja@veotaht.ee)
+Vanemraamatupidaja: Katrin Kukk
+Raamatupidaja: Liina Lepik
+Töötajaid palgal: 65

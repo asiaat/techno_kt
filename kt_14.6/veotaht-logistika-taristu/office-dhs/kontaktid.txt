@@ -1,0 +1,4 @@
+OÜ VeoTäht Logistika — Dokumendihaldus (openSUSE Leap 15.6)
+Büroojuht (DHS haldur): Piret Saar (piret.saar@veotaht.ee)
+Personalispetsialist: Kadri Tamm (kadri.tamm@veotaht.ee)
+Tegevjuht: Andres Kask (andres.kask@veotaht.ee)

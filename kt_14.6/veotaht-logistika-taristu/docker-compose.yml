@@ -1,0 +1,167 @@
+services:
+  # ==========================================================
+  # 1. DMZ TSOON (Avalik liides)
+  # ==========================================================
+  nginx-gateway:
+    build: ./gateway
+    container_name: veotaht-gateway
+    ports:
+      - "8080:80"
+    networks:
+      - dmz_net
+      - app_net
+    depends_on:
+      - tahtkaart-api
+      - tms-ecmr
+    restart: unless-stopped
+
+  # ==========================================================
+  # 2. KLIENDI- JA TERMINALI KIOSK (AlmaLinux 9)
+  # ==========================================================
+  client-kiosk:
+    build: ./client-kiosk
+    container_name: veotaht-kiosk
+    ports:
+      - "8090:8090"
+    environment:
+      - TMS_URL=http://tms-ecmr:4000
+    networks:
+      - kiosk_net
+      - app_net
+    depends_on:
+      - tms-ecmr
+    restart: unless-stopped
+
+  # ==========================================================
+  # 3. LOGISTIKA JA PÕHIRAKENDUSED (app_net)
+  # ==========================================================
+  tahtkaart-api:
+    build: ./tahtkaart-api
+    container_name: veotaht-map-api
+    environment:
+      - DB_HOST=tahtkaart-db
+      - DB_NAME=tahtkaart
+      - DB_USER=veotaht_app
+      - DB_PASS=veotaht_pass_2026
+    networks:
+      - app_net
+      - iot_fleet_net
+    depends_on:
+      - tahtkaart-db
+    restart: unless-stopped
+
+  tms-ecmr:
+    build: ./tms-ecmr
+    container_name: veotaht-tms-ecmr
+    networks:
+      - app_net
+    restart: unless-stopped
+
+  tahtkaart-db:
+    image: postgres:16-alpine
+    container_name: veotaht-postgres-db
+    environment:
+      - POSTGRES_DB=tahtkaart
+      - POSTGRES_USER=veotaht_app
+      - POSTGRES_PASSWORD=veotaht_pass_2026
+    volumes:
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    networks:
+      - app_net
+    restart: unless-stopped
+
+  # ==========================================================
+  # 4. SÕIDUKIPARK JA TELEMAATIKA (iot_fleet_net)
+  # ==========================================================
+  mqtt-broker:
+    image: eclipse-mosquitto:2
+    container_name: veotaht-mqtt-broker
+    command: >
+      sh -c "printf 'listener 1883\nallow_anonymous true\n' > /tmp/mosq.conf &&
+             mosquitto -c /tmp/mosq.conf"
+    networks:
+      - iot_fleet_net
+    restart: unless-stopped
+
+  veoclient-truck-01:
+    build: ./veoclient
+    container_name: veotaht-truck-01
+    environment:
+      - TRUCK_ID=EE-999-VEO
+      - DRIVER_NAME=Jaanus Rebane
+      - API_URL=http://tahtkaart-api:5000/telemetry
+      - MQTT_HOST=mqtt-broker
+    networks:
+      - iot_fleet_net
+    depends_on:
+      - tahtkaart-api
+      - mqtt-broker
+    restart: unless-stopped
+
+  # ==========================================================
+  # 5. KONTOR, FINANTS JA HALDUS (office_net)
+  # ==========================================================
+  finance-erp:
+    build: ./finance-erp
+    container_name: veotaht-finance-erp
+    networks:
+      - office_net
+    restart: unless-stopped
+
+  office-dhs:
+    build: ./office-dhs
+    container_name: veotaht-office-dhs
+    networks:
+      - office_net
+    restart: unless-stopped
+
+  # ==========================================================
+  # 6. IT- JA ARENDUSOSAKOND
+  # ==========================================================
+  mdm-server:
+    build: ./mdm-server
+    container_name: veotaht-mdm-server
+    networks:
+      - office_net
+      - iot_fleet_net
+    restart: unless-stopped
+
+  git-server:
+    image: gitea/gitea:1.22-rootless
+    container_name: veotaht-gitea
+    environment:
+      - GITEA__server__APP_NAME=OÜ VeoTäht Git
+      - GITEA__security__INSTALL_LOCK=true
+    ports:
+      - "3000:3000"
+    networks:
+      - office_net
+    restart: unless-stopped
+
+  devops-workstation:
+    build: ./devops-workstation
+    container_name: veotaht-devops
+    networks:
+      - dmz_net
+      - kiosk_net
+      - app_net
+      - iot_fleet_net
+      - office_net
+    tty: true
+    stdin_open: true
+    restart: unless-stopped
+
+networks:
+  dmz_net:
+    driver: bridge
+  kiosk_net:
+    driver: bridge
+  app_net:
+    driver: bridge
+    internal: true
+  iot_fleet_net:
+    driver: bridge
+    internal: true
+  office_net:
+    driver: bridge
+    internal: true

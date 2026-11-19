@@ -1,0 +1,10 @@
+{
+  "service": "OÜ VeoTäht MDM & OTA Uuendusserver",
+  "os": "Fedora 41",
+  "administrator": "Siim Ilves (siim.ilves@veotaht.ee)",
+  "managed_tablets": [
+    {"device_id": "TAB-TRUCK-01", "truck_id": "EE-999-VEO", "mode": "kiosk", "veoclient_version": "2.4.1", "status": "online"},
+    {"device_id": "TAB-TRUCK-02", "truck_id": "EE-450-VEO", "mode": "kiosk", "veoclient_version": "2.4.1", "status": "online"},
+    {"device_id": "TAB-TRUCK-03", "truck_id": "EE-112-VEO", "mode": "kiosk", "veoclient_version": "2.3.9", "status": "update_pending"}
+  ]
+}
