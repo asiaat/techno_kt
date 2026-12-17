@@ -47,13 +47,15 @@ docker compose exec scanner nmap -sV --script vuln,http-headers 172.30.0.10 172.
 2. **Rakenda turvameetmed (`security.ini`):**
    Loo PHP konteinerisse turvakonfiguratsioon, mis blokeerib ohtlikud funktsioonid ja peidab PHP versiooni:
    ```bash
-   docker compose exec php_target bash -c 'cat << 'EOF' > /usr/local/etc/php/conf.d/security.ini
-   expose_php = Off
-   disable_functions = exec,passthru,shell_exec,system,proc_open,popen
-   allow_url_fopen = Off
-   allow_url_include = Off
-   EOF'
+   docker compose exec -T php_target sh -c 'printf "expose_php = Off\ndisable_functions = exec,passthru,shell_exec,system,proc_open,popen\nallow_url_fopen = Off\nallow_url_include = Off\n" > /usr/local/etc/php/conf.d/zz-security.ini'
    ```
+
+Kontrolli kas fail tekkis:
+```bash
+   docker compose exec php_target cat /usr/local/etc/php/conf.d/zz-security.ini
+   ```
+
+   
 3. **Taaskäivita PHP konteiner:**
    ```bash
    docker compose restart php_target
